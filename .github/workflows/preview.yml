@@ -17,10 +17,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify and unpack published source
+      - name: Verify and unpack Astra 6.2 revision 3
         run: |
-          echo 'ad9e6d575d65eba5af668d621eed93b87d549811c489bdb3987924a1b2231036  New-Kitala-Development-Checkpoint.zip' | sha256sum -c -
-          unzip -q New-Kitala-Development-Checkpoint.zip
+          echo 'd3ed0635a0fa892bbfd163e8733e156e268b25da38b1025708e053082bc905f7  New-Kitala-Astra62-Revision3.zip' | sha256sum -c -
+          unzip -q New-Kitala-Astra62-Revision3.zip -d new-kitala
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -31,23 +31,15 @@ jobs:
           node tests/engine-headless.cjs
           npm install --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.58.2
           npx playwright install --with-deps chromium --only-shell
-      - name: Render real campaign opening
+      - name: Real WebGL campaign smoke and graphics capture
         working-directory: new-kitala
-        run: |
-          node <<'NODE'
-          const {chromium}=require('playwright');
-          const path=require('path');
-          (async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});try{const p=await b.newPage({viewport:{width:844,height:390},deviceScaleFactor:1});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('file://'+path.resolve('web/index.html'));await p.locator('#splash').waitFor({state:'hidden',timeout:45000});await p.locator('#start').click();await p.locator('#storyHud').waitFor({state:'visible'});await p.screenshot({path:'campaign-opening.png'});if(errors.length)throw Error(errors.join('; '));}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
-          NODE
-      - name: Publish rendered preview image
+        run: node tests/smoke.cjs
+      - name: Publish verified browser screenshots
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="dev-${GITHUB_SHA:0:8}"
-          gh release create "$tag" new-kitala/campaign-opening.png --target "$GITHUB_SHA" --prerelease --title 'New Kitala development preview' --notes 'Actual opening scene rendered. Full browser route and APK verification pending; not a production release.'
-      - name: Browser campaign smoke test
-        working-directory: new-kitala
-        run: node tests/smoke.cjs
+          tag="astra62-r3-${GITHUB_SHA:0:8}"
+          gh release create "$tag" new-kitala/tests/campaign-opening.png new-kitala/tests/campaign-start.png --target "$GITHUB_SHA" --prerelease --title 'New Kitala Astra 6.2 revision 3' --notes 'Actual WebGL opening and first chapter smoke route passed. APK verification pending. Development quality; not a claim of GTA graphics parity.'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -56,18 +48,24 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
+      - name: Provision Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          cmdline-tools-version: '15859902'
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - name: Build and verify debug APK
         working-directory: new-kitala
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;34.0.0'
+          command -v sdkmanager
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           gradle -p android --no-daemon :app:assembleDebug
           cp android/app/build/outputs/apk/debug/app-debug.apk New-Kitala-dev.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose New-Kitala-dev.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose New-Kitala-dev.apk
           sha256sum New-Kitala-dev.apk > SHA256SUMS.txt
       - name: Attach verified development APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="dev-${GITHUB_SHA:0:8}"
+          tag="astra62-r3-${GITHUB_SHA:0:8}"
           gh release upload "$tag" new-kitala/New-Kitala-dev.apk new-kitala/SHA256SUMS.txt
-          gh release edit "$tag" --notes 'Mission and engine tests, browser route, and APK signature passed. Debug-signed development preview. Physical Android installation and performance not verified. Installs separately from Iron Dawn 2.0.'
+          gh release edit "$tag" --notes 'Mission and engine tests, browser route, peaceful weapon visibility and APK signature passed. Debug-signed development preview; physical Android installation and performance unverified. Installs separately from Iron Dawn 2.0.'
