@@ -1,20 +1,31 @@
 # New Kitala: Before Daybreak
-An original offline Zambian-inspired 3D action mystery, developed from Josua Kalenga Bwalya's Iron Dawn 2.0 prototype.
 
-**Development build, not a verified Android release.** Seven campaign chapters are defined and connected in source. The campaign state has eight passing mission-logic checks and nine actual-entry engine checks with DOM/renderer stubs; graphical playthrough, Android installation, and real-device performance are not yet verified. Quick Fight uses the original offline arcade mode. No live services, no online multiplayer, no copied map images.
+An original offline Zambian-inspired 3D action mystery by Josua Kalenga Bwalya. Built from the Iron Dawn 2.0 prototype. Seven campaign chapters tell the story of Mwila, a young repairer, and a fictional city facing a night-long outage. Quick Fight is a separate offline mode.
 
-## Play from source
-Serve the `web/` directory over local HTTP, then open `index.html` in a browser with WebGL. Desktop controls: WASD for movement, mouse/touch drag for look, E or Interact at the gold marker. On a phone: use touch controls in landscape. Settings include Performance, sound and music. Campaign saves locally after each objective. Use Restart Campaign to start over. Quick Fight is independent.
+**Development preview, not a finished commercial game.** The source is packaged in versioned ZIP archives while testing continues.
 
-## Android build preparation
-Install JDK 17 and Android SDK Platform 35; use Gradle 8.9 and Android Gradle plugin 8.7.3 (pinned). From `android/`, run `gradle :app:assembleDebug`. The output is a debug APK for development testing only. Android 7/API 24 is the intended minimum, but must be tested. A distributable release needs a separately held signing key, then verification on Android. Never commit the signing key. The new app ID is distinct from Iron Dawn 2.0.
+## Current revision
 
-The wrapper is source only and has not been compiled in this environment. Android build tools and a browser runtime are presently unavailable. Reference: https://developer.android.com/build/releases/agp-8-7-0-release-notes
+- [Astra 6.2 revision 3 source](New-Kitala-Astra62-Revision3.zip): realistic street layout, richer storefronts, market props, vegetation, and lighting. Peaceful chapters strictly hide combat models. Evidence and witness choices. 27 local checks passed, including 19 actual-entry checks with renderer/DOM stubs. [Graphical and APK test run](https://github.com/joshuakabwalya-beep/new-kitala-before-daybreak/actions/runs/51985135822).
+- [Original development checkpoint](New-Kitala-Development-Checkpoint.zip): first actual WebGL browser smoke passed for movement, touch interaction, first chapter, resume, pause and Quick Fight. [Opening screenshot](https://github.com/joshuakabwalya-beep/new-kitala-before-daybreak/releases/tag/dev-ee834356). The first APK attempt failed because Android SDK tools were missing.
+- [Development releases](https://github.com/joshuakabwalya-beep/new-kitala-before-daybreak/releases): screenshots and debug APK when built and signature-verified. A physical Android phone has not been tested. No claim of GTA V/VI graphics parity.
 
-## Tests
-- `node tests/campaign.test.cjs`: deterministic chapter progression, choices, checkpoint validation.
-- `node tests/engine-headless.cjs`: actual entry script with real Three.js geometry and stubbed DOM/WebGL. Exercises campaign transitions and Quick Fight, but does not render or test touch.
-- `node tests/smoke.cjs`: graphical-entry smoke test; requires Playwright Chromium installed and working. It has not run successfully in the current environment. Test on a physical phone before asserting older-device performance.
+## Run from source
 
-## Credit and scope
-Three.js: MIT, see `web/license.txt`. Barlow font: OFL, see `web/BarlowLicense.txt`. Original Iron Dawn source and new original game content belong to the project owner. New procedural meshes, terrain, musical patterns and game effects; original fictional locations and characters. Prior photo and sound banks were excluded because redistribution rights were not established. No Google Maps imagery or real site layout is embedded. Kitwe/Lusaka references are broad architectural and environmental cues, not a reproduction. No claim of GTA VI graphics parity. All institutional and company names in the story are fictional.
+Extract the current ZIP archive. Serve its web directory over local HTTP and open index.html in a WebGL browser. WASD moves, mouse/touch drag looks, and E or Interact activates the marked objective. Phone layout uses landscape touch controls. Campaign checkpoints, Quality/Performance settings and sound/music controls are local.
+
+## Android build
+
+Tools: JDK 17, Gradle 8.9, Android SDK platform 35, build-tools 35.0.0 and pinned Android Gradle plugin 8.7.3. From android/, run gradle :app:assembleDebug. Intended minimum Android 7/API 24; WebGL support required. The published development APK, if available, is debug-signed and uses a distinct app ID. Do not commit signing keys. Physical performance/installation is not certified.
+
+## Developer tests
+
+From the extracted source run:
+
+- node tests/campaign.test.cjs — progression, choices and checkpoints.
+- node tests/engine-headless.cjs — actual inline engine entry with stubbed renderer, controls, chapter transitions and peaceful scene visibility.
+- node tests/smoke.cjs — actual Chromium WebGL smoke route. Requires Playwright Chromium; no network game dependencies.
+
+## Credits
+
+Three.js (MIT, web/license.txt); Barlow font (OFL, web/BarlowLicense.txt); original procedural geometry, music and game effects. Earlier photo and audio banks are not included due to unclear redistribution rights. Fictional New Kitala uses broad Kitwe/Lusaka architectural and landscape cues; no copied map imagery, commercial game assets, or real-world institutional targets. All story characters and organisations are fictional.
