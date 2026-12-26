@@ -17,10 +17,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify and unpack Astra 6.2 revision 4
+      - name: Verify and unpack Astra 6.2 revision 5
         run: |
-          echo '9734f3afbf7f89600bd928cee1898854fa9bfaada55ac9bd4212966220463427  New-Kitala-Astra62-Revision4.zip' | sha256sum -c -
-          unzip -q New-Kitala-Astra62-Revision4.zip -d new-kitala
+          echo '295b067b4f72ec483fee29b8e04e8ab15d7a7619dd38c2eae17709fa6ac89667  New-Kitala-Astra62-Revision5.zip' | sha256sum -c -
+          unzip -q New-Kitala-Astra62-Revision5.zip -d new-kitala
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -38,8 +38,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="astra62-r4-${GITHUB_SHA:0:8}"
-          gh release create "$tag" new-kitala/tests/campaign-opening.png new-kitala/tests/campaign-quality.png new-kitala/tests/campaign-start.png --target "$GITHUB_SHA" --prerelease --title 'New Kitala Astra 6.2 revision 4' --notes 'Actual WebGL opening, Quality graphics and first chapter smoke route passed. APK verification pending. Development quality; not a claim of GTA graphics parity.'
+          tag="astra62-r5-${GITHUB_SHA:0:8}"
+          gh release create "$tag" new-kitala/tests/campaign-opening.png new-kitala/tests/campaign-quality.png new-kitala/tests/campaign-start.png --target "$GITHUB_SHA" --prerelease --title 'New Kitala Astra 6.2 revision 5' --notes 'Actual WebGL opening, Quality graphics and first chapter smoke route passed. APK verification pending. Development quality; not a claim of GTA graphics parity.'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -67,6 +67,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="astra62-r4-${GITHUB_SHA:0:8}"
+          tag="astra62-r5-${GITHUB_SHA:0:8}"
           gh release upload "$tag" new-kitala/New-Kitala-dev.apk new-kitala/SHA256SUMS.txt new-kitala/APK-SIGNER.txt new-kitala/APK-PACKAGE.txt
-          gh release edit "$tag" --notes 'Mission and engine tests, real WebGL textures, Quality mode, peaceful weapon visibility and APK signature passed. Debug-signed development preview; physical Android installation, upgrade compatibility and performance unverified. Installs separately from Iron Dawn 2.0.'
+          gh release edit "$tag" --notes 'Mission and engine tests, real WebGL textures, Quality mode, peaceful weapon visibility and APK signature passed. Debug-signed development preview; physical Android installation, upgrade compatibility and performance unverified. Separate package com.newkitala.game.preview5 preserves earlier installs and their saves; no checkpoint transfer.'
